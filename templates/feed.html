@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Моя лента — BlogApp{% endblock %}
+{% block content %}
+<h1>Моя лента</h1>
+<p style="color:#6b7280; margin-bottom:1rem;">Посты пользователей, на которых вы подписаны.</p>
+
+<div class="filter-bar">
+    <form method="GET" style="display:flex; gap:0.5rem; align-items:center;">
+        <select name="sort" onchange="this.form.submit()">
+            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+            <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Сначала старые</option>
+        </select>
+    </form>
+</div>
+
+{% if posts %}
+    {% for post in posts %}
+    <div class="card">
+        <div class="post-header">
+            <div>
+                <a href="{{ url_for('view_post', post_id=post.id) }}" class="post-title">{{ post.title }}</a>
+                <div class="post-meta">
+                    <a href="{{ url_for('user_profile', username=post.author_name) }}">{{ post.author_name }}</a>
+                    &middot; {{ post.created_at[:16] }}
+                </div>
+            </div>
+        </div>
+        <div class="post-body">{{ post.body[:300] }}{% if post.body|length > 300 %}...{% endif %}</div>
+        {% if post.tags %}
+        <div class="tags">
+            {% for t in post.tags %}
+                <a href="{{ url_for('index', tag=t) }}" class="tag">{{ t }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>Пока нет постов. <a href="{{ url_for('users_list') }}">Найдите пользователей</a> и подпишитесь!</p>
+    </div>
+{% endif %}
+{% endblock %}

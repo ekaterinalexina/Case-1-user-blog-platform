@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Пользователи — BlogApp{% endblock %}
+{% block content %}
+<h1>Пользователи</h1>
+{% if users %}
+    {% for user in users %}
+    <div class="card">
+        <a href="{{ url_for('user_profile', username=user.username) }}" style="font-weight:600; font-size:1.1rem;">{{ user.username }}</a>
+        {% if user.bio %}
+            <p style="color:#6b7280; margin-top:0.25rem;">{{ user.bio[:100] }}</p>
+        {% endif %}
+        <div class="post-meta">Зарегистрирован {{ user.created_at[:10] }}</div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card"><p>Пользователей пока нет.</p></div>
+{% endif %}
+{% endblock %}

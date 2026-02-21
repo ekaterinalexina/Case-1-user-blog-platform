@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Запросы доступа — BlogApp{% endblock %}
+{% block content %}
+<h1>Запросы доступа</h1>
+<p style="color:#6b7280; margin-bottom:1rem;">Пользователи, запрашивающие доступ к вашим скрытым постам.</p>
+
+{% if requests %}
+    {% for req in requests %}
+    <div class="card">
+        <div class="request-item">
+            <div>
+                <strong>{{ req.requester_name }}</strong> запрашивает доступ к посту
+                <em>"{{ req.post_title }}"</em>
+                <div class="post-meta">{{ req.created_at[:16] }}</div>
+            </div>
+            <div class="actions">
+                <form method="POST" action="{{ url_for('handle_access_request', req_id=req.id, action='approve') }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success">Одобрить</button>
+                </form>
+                <form method="POST" action="{{ url_for('handle_access_request', req_id=req.id, action='deny') }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">Отклонить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card"><p>Нет ожидающих запросов.</p></div>
+{% endif %}
+{% endblock %}

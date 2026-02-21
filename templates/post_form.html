@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{% if editing|default(false) %}Редактирование поста{% else %}Новый пост{% endif %} — BlogApp{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px; margin:0 auto;">
+    <h2>{% if editing|default(false) %}Редактирование поста{% else %}Новый пост{% endif %}</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label for="title">Заголовок</label>
+            <input type="text" id="title" name="title" value="{{ title|default('') }}" required>
+        </div>
+        <div class="form-group">
+            <label for="body">Содержание</label>
+            <textarea id="body" name="body" required>{{ body|default('') }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="tags">Теги (через запятую)</label>
+            <input type="text" id="tags" name="tags" value="{{ tags|default('') }}" placeholder="python, flask, tutorial">
+        </div>
+        <div class="form-group">
+            <label for="visibility">Видимость</label>
+            <select id="visibility" name="visibility">
+                <option value="public" {% if (visibility|default('public')) == 'public' %}selected{% endif %}>Публичный</option>
+                <option value="hidden" {% if (visibility|default('public')) == 'hidden' %}selected{% endif %}>Скрытый (только по запросу)</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            {% if editing|default(false) %}Сохранить{% else %}Опубликовать{% endif %}
+        </button>
+        {% if editing|default(false) %}
+            <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-secondary">Отмена</a>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

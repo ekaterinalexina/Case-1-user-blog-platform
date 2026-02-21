@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Публичные посты — BlogApp{% endblock %}
+{% block content %}
+<h1>Публичные посты</h1>
+
+<div class="filter-bar">
+    <form method="GET" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <select name="sort" onchange="this.form.submit()">
+            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+            <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Сначала старые</option>
+        </select>
+        {% if current_tag %}
+            <input type="hidden" name="tag" value="{{ current_tag }}">
+            <span>Тег: <span class="tag active">{{ current_tag }}</span></span>
+            <a href="{{ url_for('index') }}" class="btn btn-sm btn-secondary">Сбросить фильтр</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if all_tags %}
+<div class="tags" style="margin-bottom: 1.5rem;">
+    {% for tag in all_tags %}
+        <a href="{{ url_for('index', tag=tag, sort=current_sort) }}"
+           class="tag {% if tag == current_tag %}active{% endif %}">{{ tag }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if posts %}
+    {% for post in posts %}
+    <div class="card">
+        <div class="post-header">
+            <div>
+                <a href="{{ url_for('view_post', post_id=post.id) }}" class="post-title">{{ post.title }}</a>
+                <div class="post-meta">
+                    <a href="{{ url_for('user_profile', username=post.author_name) }}">{{ post.author_name }}</a>
+                    &middot; {{ post.created_at[:16] }}
+                </div>
+            </div>
+        </div>
+        <div class="post-body">{{ post.body[:300] }}{% if post.body|length > 300 %}...{% endif %}</div>
+        {% if post.tags %}
+        <div class="tags">
+            {% for t in post.tags %}
+                <a href="{{ url_for('index', tag=t) }}" class="tag">{{ t }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card"><p>Постов не найдено.</p></div>
+{% endif %}
+{% endblock %}

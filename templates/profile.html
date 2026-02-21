@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }} — BlogApp{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="profile-header">
+        <h1>{{ profile_user.username }}</h1>
+        {% if current_user.is_authenticated and current_user.id != profile_user.id %}
+            {% if is_following %}
+                <form method="POST" action="{{ url_for('unfollow_user', username=profile_user.username) }}">
+                    <button type="submit" class="btn btn-secondary">Отписаться</button>
+                </form>
+            {% else %}
+                <form method="POST" action="{{ url_for('follow_user', username=profile_user.username) }}">
+                    <button type="submit" class="btn btn-primary">Подписаться</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% if profile_user.bio %}
+        <p style="margin-top:0.5rem;">{{ profile_user.bio }}</p>
+    {% endif %}
+    <div class="profile-stats">
+        <div><span>{{ followers_count }}</span> подписчиков</div>
+        <div><span>{{ following_count }}</span> подписок</div>
+        <div><span>{{ posts|length }}</span> постов</div>
+    </div>
+    <p class="post-meta">Зарегистрирован {{ profile_user.created_at[:10] }}</p>
+</div>
+
+<h2 style="margin-bottom:1rem;">Посты</h2>
+{% if posts %}
+    {% for post in posts %}
+    <div class="card">
+        <a href="{{ url_for('view_post', post_id=post.id) }}" class="post-title">{{ post.title }}</a>
+        <div class="post-meta">{{ post.created_at[:16] }}</div>
+        <div class="post-body">{{ post.body[:200] }}{% if post.body|length > 200 %}...{% endif %}</div>
+        {% if post.tags %}
+        <div class="tags">
+            {% for t in post.tags %}
+                <a href="{{ url_for('index', tag=t) }}" class="tag">{{ t }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card"><p>Публичных постов пока нет.</p></div>
+{% endif %}
+{% endblock %}
